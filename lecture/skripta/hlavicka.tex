@@ -20,6 +20,38 @@
 
 \hypersetup{hypertexnames=false}
 
+%% highlighted sections: \hlsection{Title} and \hlsectionb{Title} work like
+%% \section{Title}, but color the heading (incl. its number) and its ToC line,
+%% using hlcolor and hlcolorb respectively
+\definecolor{hlcolor}{RGB}{180,30,30}
+\definecolor{hlcolorb}{RGB}{20,90,180}
+\makeatletter
+\let\@hlsec\@empty % color for the next \section heading (empty = none)
+\let\@hltoc\@empty % color for the next ToC section line (empty = none)
+\newcommand{\hlsectionwith}[1]{\gdef\@hlsec{#1}\section}
+\newcommand{\hlsection}{\hlsectionwith{hlcolor}}
+\newcommand{\hlsectionb}{\hlsectionwith{hlcolorb}}
+\newcommand{\hltocnext}[1]{\gdef\@hltoc{#1}}
+% same as report.cls \section, plus the highlight hook in the style argument
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+    {-3.5ex \@plus -1ex \@minus -.2ex}%
+    {2.3ex \@plus .2ex}%
+    {\normalfont\Large\bfseries
+     \ifx\@hlsec\@empty\else
+       \color{\@hlsec}%
+       \addtocontents{toc}{\protect\hltocnext{\@hlsec}}%
+       \global\let\@hlsec\@empty
+     \fi}}
+% same as report.cls \l@section, but colored when flagged by \hltocnext
+\renewcommand*\l@section[2]{%
+    \ifx\@hltoc\@empty
+      \@dottedtocline{1}{1.5em}{2.3em}{#1}{#2}%
+    \else
+      {\color{\@hltoc}\@dottedtocline{1}{1.5em}{2.3em}{#1}{#2}}%
+      \global\let\@hltoc\@empty
+    \fi}
+\makeatother
+
 %% theorems
 \theoremstyle{plain}
     \newtheorem{theorem}{Věta}[section]
