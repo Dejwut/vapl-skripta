@@ -24,36 +24,63 @@
 
 \hypersetup{hypertexnames=false}
 
-%% highlighted sections: \hlsection{Title} and \hlsectionb{Title} work like
-%% \section{Title}, but color the heading (incl. its number) and its ToC line,
-%% using hlcolor and hlcolorb respectively
-\definecolor{hlcolor}{RGB}{180,30,30}
-\definecolor{hlcolorb}{RGB}{20,90,180}
+%% highlighted sections: \hlsectionnotreq{Title} and \hlsectionnoproof{Title}
+%% work like \section{Title}, but put a full-width colored background bar
+%% behind the heading (incl. its number) and behind its line in the ToC,
+%% using hlcolornotreq and hlcolornoproof respectively;
+%% \hlsubsectionnotreq and \hlsubsectionnoproof do the same for \subsection
+\definecolor{hlcolornotreq}{RGB}{255,205,205}
+\definecolor{hlcolornoproof}{RGB}{200,222,255}
 \makeatletter
-\let\@hlsec\@empty % color for the next \section heading (empty = none)
-\let\@hltoc\@empty % color for the next ToC section line (empty = none)
+\let\@hlsec\@empty % color for the next (sub)section heading (empty = none)
+\let\@hltoc\@empty % color for the next ToC (sub)section line (empty = none)
 \newcommand{\hlsectionwith}[1]{\gdef\@hlsec{#1}\section}
-\newcommand{\hlsection}{\hlsectionwith{hlcolor}}
-\newcommand{\hlsectionb}{\hlsectionwith{hlcolorb}}
+\newcommand{\hlsectionnotreq}{\hlsectionwith{hlcolornotreq}}
+\newcommand{\hlsectionnoproof}{\hlsectionwith{hlcolornoproof}}
+\newcommand{\hlsubsectionwith}[1]{\gdef\@hlsec{#1}\subsection}
+\newcommand{\hlsubsectionnotreq}{\hlsubsectionwith{hlcolornotreq}}
+\newcommand{\hlsubsectionnoproof}{\hlsubsectionwith{hlcolornoproof}}
 \newcommand{\hltocnext}[1]{\gdef\@hltoc{#1}}
+% \hl@bar{color}{content}: content set in a full-width colored bar; the bar
+% bleeds \fboxsep into the margins, so the content stays aligned with the text
+\newcommand{\hl@bar}[2]{%
+    \par\noindent\hspace*{-\fboxsep}%
+    \colorbox{#1}{\parbox{\linewidth}{#2}}%
+    \hspace*{-\fboxsep}\par}
+% \hllegend{color}{text}: a single line of text in a highlight bar
+\DeclareRobustCommand{\hllegend}[2]{\hl@bar{#1}{\strut#2}}
+% \@sect calls the style argument of \@startsection followed by the braced
+% heading (number + title), so a style ending in this macro can wrap it
+\newcommand{\hl@sechead}[1]{%
+    \ifx\@hlsec\@empty
+      #1%
+    \else
+      \addtocontents{toc}{\protect\hltocnext{\@hlsec}}%
+      \hl@bar{\@hlsec}{#1}%
+      \global\let\@hlsec\@empty
+    \fi}
 % same as report.cls \section, plus the highlight hook in the style argument
 \renewcommand\section{\@startsection{section}{1}{\z@}%
     {-3.5ex \@plus -1ex \@minus -.2ex}%
     {2.3ex \@plus .2ex}%
-    {\normalfont\Large\bfseries
-     \ifx\@hlsec\@empty\else
-       \color{\@hlsec}%
-       \addtocontents{toc}{\protect\hltocnext{\@hlsec}}%
-       \global\let\@hlsec\@empty
-     \fi}}
-% same as report.cls \l@section, but colored when flagged by \hltocnext
-\renewcommand*\l@section[2]{%
+    {\normalfont\Large\bfseries\hl@sechead}}
+% same as report.cls \subsection, plus the highlight hook
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+    {-3.25ex \@plus -1ex \@minus -.2ex}%
+    {1.5ex \@plus .2ex}%
+    {\normalfont\large\bfseries\hl@sechead}}
+% \hl@tocline{level}{indent}{numwidth}{title}{page}: \@dottedtocline,
+% but in a bar when flagged by \hltocnext
+\newcommand*\hl@tocline[5]{%
     \ifx\@hltoc\@empty
-      \@dottedtocline{1}{1.5em}{2.3em}{#1}{#2}%
+      \@dottedtocline{#1}{#2}{#3}{#4}{#5}%
     \else
-      {\color{\@hltoc}\@dottedtocline{1}{1.5em}{2.3em}{#1}{#2}}%
+      \hl@bar{\@hltoc}{\@dottedtocline{#1}{#2}{#3}{#4}{#5}}%
       \global\let\@hltoc\@empty
     \fi}
+% same indents as report.cls \l@section and \l@subsection
+\renewcommand*\l@section{\hl@tocline{1}{1.5em}{2.3em}}
+\renewcommand*\l@subsection{\hl@tocline{2}{3.8em}{3.2em}}
 \makeatother
 
 %% theorems
