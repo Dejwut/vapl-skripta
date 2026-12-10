@@ -1,17 +1,27 @@
 # Bulínova skripta z NAIL062 VaPL – vylepšená verze
 
-[PDF dostupné na Matfyz Wiki](https://wiki.matfyz.cz/NAIL062/skripta-vapl-lepsi.pdf).
+Toto je aktualizovaná verze vylepšených skript od Mariána Šámala, kterému děkujeme za jeho vylepšení a doplnění!
 
-## Změny
+## Mariánovy změny oproti originálu
 - Odstraněna nadbytečná kapitola Úvod do logiky
 - Přidány seznamy definic a vět
 - Možnost exportu do A5
 
+## Moje změny oproti Mariánově verzi
+- Rebase nad novější verzí oficiálních skript (obsah by tedy *měl* být aktuální)
+- Barevné označení nevyžadovaných/bezdůkazových sekcí/podsekcí rovnou v LaTeX zdroji
+- Přidání Makefile pro pohodlnější kompilaci do PDF
+
 Vše v `/lecture/skripta/`.
 
 ## Kompilace
+Build A4 a A5 verze:
 ```sh
 make
+```
+Build jen A4 verze:
+```sh
+make a4
 ```
 nebo ručně:
 ```sh
