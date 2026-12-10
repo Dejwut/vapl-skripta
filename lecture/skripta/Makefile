@@ -6,7 +6,7 @@ SOURCES := $(MAIN).tex hlavicka.tex $(wildcard kapitoly/*.tex) reference.bib
 
 .PHONY: all a4 a5 clean
 
-all: a4
+all: a4 a5
 
 a4: $(MAIN).pdf
 a5: $(MAIN)-a5.pdf
