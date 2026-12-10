@@ -16,4 +16,10 @@
 
 \listoftheorems[numwidth=3em,ignoreall,show=theorem,title=Seznam vět]
 
+% legend at the top of the ToC, between its heading and the first entry
+% (written into the .toc file, so it shows up after the next compile)
+\addtocontents{toc}{\hllegend{hlcolornotreq}{Takto jsou označeny části které nejsou vyžadovány u~zkoušky.}}
+\addtocontents{toc}{\hllegend{hlcolornoproof}{Takto jsou označeny části které jsou vyžadovány, ale bez důkazů.}}
+\addtocontents{toc}{\protect\bigskip}
+
 \tableofcontents
