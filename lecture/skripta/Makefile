@@ -31,3 +31,4 @@ $(MAIN)-a5.pdf: $(SOURCES)
 AUX_EXT := aux bbl blg loe log out toc
 clean:
 	rm -f $(foreach j,$(MAIN) $(MAIN)-a5,$(addprefix $(j).,$(AUX_EXT)))
+	rm -f $(MAIN).pdf $(MAIN)-a5.pdf
