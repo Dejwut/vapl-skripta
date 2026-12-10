@@ -1,5 +1,7 @@
-\documentclass[11pt,a4paper]{report}
-% \documentclass[11pt,a5paper]{report}
+% paper size: a4 (default) or a5; to pick it on the command line, run e.g.
+%   pdflatex -jobname=skripta-a5 '\def\papersize{a5}\input{skripta.tex}'
+\ifdefined\papersize\else\def\papersize{a4}\fi
+\edef\next{\noexpand\documentclass[11pt,\papersize paper]{report}}\next
 
 \input{hlavicka.tex}
 

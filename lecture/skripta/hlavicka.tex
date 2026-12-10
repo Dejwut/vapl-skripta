@@ -1,6 +1,10 @@
 %% packages
-\usepackage{a4wide}
-% \usepackage[top=0.7in,bottom=0.7in,left=0.6in,right=0.6in]{geometry}
+\def\paperafive{a5}
+\ifx\papersize\paperafive
+    \usepackage[top=0.7in,bottom=0.7in,left=0.6in,right=0.6in]{geometry}
+\else
+    \usepackage{a4wide}
+\fi
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{thmtools}
 \usepackage{bookmark}

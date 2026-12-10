@@ -11,6 +11,10 @@ Vše v `/lecture/skripta/`.
 
 ## Kompilace
 ```sh
+make
+```
+nebo ručně:
+```sh
 pdflatex skripta.tex && pdflatex skripta.tex
 ```
 
@@ -19,16 +23,13 @@ Pokud náhodou potřebujete seznam literatury (obsahující jednu knihu): `bibte
 ## Export A5
 Vhodné do čtečky. Místy špatně vyrenderované. [PDF na Matfyz Wiki](https://wiki.matfyz.cz/NAIL062/skripta-vapl-lepsi-a5.pdf).
 
-`skripta.tex`:
-```diff
-- \documentclass[11pt,a4paper]{report}
-+ \documentclass[11pt,a5paper]{report}
+V adresáři `lecture/skripta`:
+```sh
+make a5    # vytvoří skripta-a5.pdf (make / make a4 vytvoří A4 skripta.pdf)
 ```
-
-`hlavicka.tex`:
-```diff
--\usepackage{a4wide}
-+\usepackage[top=0.7in,bottom=0.7in,left=0.6in,right=0.6in]{geometry}
+nebo ručně:
+```sh
+pdflatex -jobname=skripta-a5 '\def\papersize{a5}\input{skripta.tex}'
 ```
 
 ## Meme
