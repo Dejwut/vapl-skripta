@@ -9,7 +9,7 @@ Známá Cook-Levinova věta říká, že problém SAT je \emph{NP-úplný}, tedy
 Praktické SAT solvery si ale umí poradit s instancemi obsahujícími mnoho (až desítky milionů) výrokových proměnných a klauzulí. V této kapitole si nejprve ukážeme praktickou aplikaci SAT solveru na problém `ze života', potom dva fragmenty problému SAT, tzv. \emph{2-SAT} a \emph{Horn-SAT}, pro které existují polynomiální algoritmy, a na závěr si ukážeme také algoritmus DPLL, který je základem (téměř) všech SAT solverů. (Později, v Kapitole~\ref{chapter:tableau-method-propositional}, uvidíme také souvislost s \emph{rezoluční metodou}.)
 
 
-\section{SAT solvery}
+\hlsectionnotreq{SAT solvery}
 
 První řešiče SAT byly vyvinuty v 60. letech 20. století. Jejich základem je téměř vždy algoritmus DPLL (Davis–Putnam–Logemann–Loveland), který představíme v Sekci \ref{section:DPLL}, respektive některé z jeho vylepšení. Po roce 2000 dochází k poněkud překvapivému, dramatickému vývoji technologií pro řešiče SAT a tím i k rapidnímu růstu jejich užitečnosti v různých oblastech aplikované informatiky. 
 
@@ -297,7 +297,7 @@ Navrhněte modifikaci algoritmu pro Horn-SAT, která najde všechny modely.
 \end{exercise}
 
 
-\section{Algoritmus DPLL}\label{section:DPLL}
+\hlsectionnotreq{Algoritmus DPLL}\label{section:DPLL}
 
 Na závěr kapitoly o problému splnitelnosti si představíme zdaleka nejpoužívanější algoritmus pro řešení obecného problému SAT, algoritmus DPLL.\footnote{Pojmenovaný po svých tvůrcích, Davis-Putnam-Logemann-Loveland, pochází z roku 1961.} Ačkoliv v nejhorším případě má exponenciální složitost, v praxi funguje velmi efektivně.
 
