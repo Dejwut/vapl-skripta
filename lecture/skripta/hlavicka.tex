@@ -28,12 +28,17 @@
 %% work like \section{Title}, but put a full-width colored background bar
 %% behind the heading (incl. its number) and behind its line in the ToC,
 %% using hlcolornotreq and hlcolornoproof respectively;
-%% \hlsubsectionnotreq and \hlsubsectionnoproof do the same for \subsection
+%% \hlsubsectionnotreq and \hlsubsectionnoproof do the same for \subsection;
+%% every (sub)subsection under a highlighted (sub)section gets its color too,
+%% unless it is highlighted with a color of its own
 \definecolor{hlcolornotreq}{RGB}{255,205,205}
 \definecolor{hlcolornoproof}{RGB}{200,222,255}
 \makeatletter
-\let\@hlsec\@empty % color for the next (sub)section heading (empty = none)
-\let\@hltoc\@empty % color for the next ToC (sub)section line (empty = none)
+\let\@hlsec\@empty % explicit color of the next (sub)section heading (empty = none)
+\let\@hltoc\@empty % explicit color of the next ToC (sub)section line (empty = none)
+% innermost highlighted heading (resp. ToC line) so far: its color and level
+\let\@hlanc\@empty \def\@hlanclvl{0}
+\let\@hltocanc\@empty \def\@hltocanclvl{0}
 \newcommand{\hlsectionwith}[1]{\gdef\@hlsec{#1}\section}
 \newcommand{\hlsectionnotreq}{\hlsectionwith{hlcolornotreq}}
 \newcommand{\hlsectionnoproof}{\hlsectionwith{hlcolornoproof}}
@@ -41,6 +46,23 @@
 \newcommand{\hlsubsectionnotreq}{\hlsubsectionwith{hlcolornotreq}}
 \newcommand{\hlsubsectionnoproof}{\hlsubsectionwith{hlcolornoproof}}
 \newcommand{\hltocnext}[1]{\gdef\@hltoc{#1}}
+% \hl@resolve{level}{explicit color}{ancestor color}{ancestor level}: sets
+% \hl@color for an entry at the given level: its explicit color if any (it
+% then becomes the ancestor), else the ancestor's color if the ancestor is
+% higher in the hierarchy, else none (a plain entry ends the ancestor's scope)
+\newcommand*\hl@resolve[4]{%
+    \ifx#2\@empty
+      \ifnum#4<#1\relax
+        \let\hl@color#3%
+      \else
+        \let\hl@color\@empty
+        \global\let#3\@empty
+      \fi
+    \else
+      \let\hl@color#2%
+      \global\let#3#2%
+      \xdef#4{\number#1}%
+    \fi}
 % \hl@bar{color}{content}: content set in a full-width colored bar; the bar
 % bleeds \fboxsep into the margins, so the content stays aligned with the text
 \newcommand{\hl@bar}[2]{%
@@ -50,37 +72,53 @@
 % \hllegend{color}{text}: a single line of text in a highlight bar
 \DeclareRobustCommand{\hllegend}[2]{\hl@bar{#1}{\strut#2}}
 % \@sect calls the style argument of \@startsection followed by the braced
-% heading (number + title), so a style ending in this macro can wrap it
-\newcommand{\hl@sechead}[1]{%
-    \ifx\@hlsec\@empty
-      #1%
-    \else
+% heading (number + title), so a style ending in \hl@sechead{level} can wrap it
+\newcommand{\hl@sechead}[2]{%
+    \hl@resolve{#1}\@hlsec\@hlanc\@hlanclvl
+    \ifx\@hlsec\@empty\else
       \addtocontents{toc}{\protect\hltocnext{\@hlsec}}%
-      \hl@bar{\@hlsec}{#1}%
       \global\let\@hlsec\@empty
+    \fi
+    \ifx\hl@color\@empty
+      #2%
+    \else
+      \hl@bar{\hl@color}{#2}%
     \fi}
+% a chapter ends the scope of any highlighted section
+\let\hl@chapter\chapter
+\renewcommand\chapter{\global\let\@hlanc\@empty\hl@chapter}
 % same as report.cls \section, plus the highlight hook in the style argument
 \renewcommand\section{\@startsection{section}{1}{\z@}%
     {-3.5ex \@plus -1ex \@minus -.2ex}%
     {2.3ex \@plus .2ex}%
-    {\normalfont\Large\bfseries\hl@sechead}}
+    {\normalfont\Large\bfseries\hl@sechead{1}}}
 % same as report.cls \subsection, plus the highlight hook
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
     {-3.25ex \@plus -1ex \@minus -.2ex}%
     {1.5ex \@plus .2ex}%
-    {\normalfont\large\bfseries\hl@sechead}}
+    {\normalfont\large\bfseries\hl@sechead{2}}}
+% same as report.cls \subsubsection, plus the highlight hook
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+    {-3.25ex \@plus -1ex \@minus -.2ex}%
+    {1.5ex \@plus .2ex}%
+    {\normalfont\normalsize\bfseries\hl@sechead{3}}}
 % \hl@tocline{level}{indent}{numwidth}{title}{page}: \@dottedtocline,
-% but in a bar when flagged by \hltocnext
+% but in a bar when flagged by \hltocnext or under a flagged line
 \newcommand*\hl@tocline[5]{%
-    \ifx\@hltoc\@empty
+    \hl@resolve{#1}\@hltoc\@hltocanc\@hltocanclvl
+    \global\let\@hltoc\@empty
+    \ifnum#1>\c@tocdepth \let\hl@color\@empty \fi % line not shown: no bar
+    \ifx\hl@color\@empty
       \@dottedtocline{#1}{#2}{#3}{#4}{#5}%
     \else
-      \hl@bar{\@hltoc}{\@dottedtocline{#1}{#2}{#3}{#4}{#5}}%
-      \global\let\@hltoc\@empty
+      \hl@bar{\hl@color}{\@dottedtocline{#1}{#2}{#3}{#4}{#5}}%
     \fi}
-% same indents as report.cls \l@section and \l@subsection
+% same indents as report.cls \l@section, \l@subsection and \l@subsubsection
 \renewcommand*\l@section{\hl@tocline{1}{1.5em}{2.3em}}
 \renewcommand*\l@subsection{\hl@tocline{2}{3.8em}{3.2em}}
+\renewcommand*\l@subsubsection{\hl@tocline{3}{7.0em}{4.1em}}
+\let\hl@l@chapter\l@chapter
+\renewcommand*\l@chapter{\global\let\@hltocanc\@empty\hl@l@chapter}
 \makeatother
 
 %% theorems
